@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Image Studio - Advanced Image Editor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --danger-gradient: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            --dark-bg: #0f172a;
+            --darker-bg: #0a0f1f;
+            --card-bg: #1e293b;
+            --accent: #3b82f6;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --border-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            --shadow-hover: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Main Layout */
+        .editor-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-section {
+            padding: 25px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-section:last-child {
+            border-bottom: none;
+        }
+
+        .sidebar-section h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-section h3 i {
+            color: var(--accent);
+        }
+
+        /* Upload Area */
+        .upload-area {
+            background: rgba(30, 41, 59, 0.5);
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .upload-area i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .upload-area h4 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-area p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        #imageUpload {
+            display: none;
+        }
+
+        /* Filter Grid */
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .filter-btn {
+            padding: 15px;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-btn:hover {
+            background: rgba(30, 41, 59, 0.8);
+            transform: translateY(-3px);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-gradient);
+            border-color: transparent;
+        }
+
+        .filter-btn i {
+            font-size: 1.2rem;
+        }
+
+        /* Slider Controls */
+        .slider-group {
+            margin-bottom: 20px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .slider-value {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: 3px solid var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: 3px solid var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Main Editor Area */
+        .editor-main {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .editor-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .editor-title i {
+            color: var(--accent);
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* Canvas Container */
+        .canvas-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(30, 41, 59, 0.3);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            position: relative;
+            min-height: 500px;
+        }
+
+        #imageCanvas {
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .canvas-placeholder {
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .canvas-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .canvas-placeholder h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* Crop Controls */
+        .crop-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .crop-aspect-ratios {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .aspect-ratio-btn {
+            padding: 10px 20px;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .aspect-ratio-btn:hover {
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .aspect-ratio-btn.active {
+            background: var(--primary-gradient);
+            border-color: transparent;
+        }
+
+        .rotate-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* Preview Section */
+        .preview-section {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .preview-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preview-header h3 i {
+            color: var(--accent);
+        }
+
+        .preview-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        #previewCanvas {
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+        }
+
+        .preview-placeholder {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 20px;
+        }
+
+        .preview-placeholder i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            opacity: 0.3;
+        }
+
+        /* Pages Section */
+        .pages-section {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            flex: 1;
+        }
+
+        .pages-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .pages-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pages-header h3 i {
+            color: var(--accent);
+        }
+
+        .pages-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .page-item {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .page-item:hover {
+            background: rgba(30, 41, 59, 0.8);
+            transform: translateX(5px);
+        }
+
+        .page-item.active {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .page-thumbnail {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-thumbnail img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+
+        .page-info {
+            flex: 1;
+        }
+
+        .page-name {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .page-date {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .btn-success {
+            background: var(--success-gradient);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger-gradient);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-icon {
+            width: 50px;
+            height: 50px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-hover);
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .editor-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .right-panel {
+                grid-row: 1;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .header-actions {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .right-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            .editor-toolbar {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .toolbar-actions {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header, .sidebar, .editor-main, .preview-section, .pages-section {
+                padding: 20px;
+            }
+            
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Crop Overlay */
+        .crop-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            cursor: move;
+        }
+
+        .crop-selection {
+            position: absolute;
+            border: 2px solid var(--accent);
+            background: rgba(59, 130, 246, 0.1);
+            cursor: move;
+        }
+
+        .crop-handle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .handle-nw { top: -6px; left: -6px; cursor: nw-resize; }
+        .handle-ne { top: -6px; right: -6px; cursor: ne-resize; }
+        .handle-sw { bottom: -6px; left: -6px; cursor: sw-resize; }
+        .handle-se { bottom: -6px; right: -6px; cursor: se-resize; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-camera-retro logo-icon"></i>
+                <h1>Quantum Image Studio</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" id="savePageBtn">
+                    <i class="fas fa-save"></i>
+                    Save Page
+                </button>
+                <button class="btn btn-success" id="downloadBtn">
+                    <i class="fas fa-download"></i>
+                    Download PNG
+                </button>
+                <button class="btn btn-danger" id="resetBtn">
+                    <i class="fas fa-redo"></i>
+                    Reset All
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Editor Container -->
+        <div class="editor-container">
+            <!-- Left Sidebar -->
+            <div class="sidebar">
+                <!-- Upload Section -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-cloud-upload-alt"></i> Upload Image</h3>
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-image"></i>
+                        <h4>Drop image here</h4>
+                        <p>or click to browse files</p>
+                        <p class="small">Supports JPG, PNG, GIF, WEBP</p>
+                    </div>
+                    <input type="file" id="imageUpload" accept="image/*">
+                </div>
+
+                <!-- Filters Section -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-sliders-h"></i> Filters</h3>
+                    <div class="filter-grid">
+                        <button class="filter-btn" data-filter="none">
+                            <i class="fas fa-ban"></i>
+                            <span>No Filter</span>
+                        </button>
+                        <button class="filter-btn" data-filter="grayscale">
+                            <i class="fas fa-moon"></i>
+                            <span>Grayscale</span>
+                        </button>
+                        <button class="filter-btn" data-filter="sepia">
+                            <i class="fas fa-sun"></i>
+                            <span>Sepia</span>
+                        </button>
+                        <button class="filter-btn" data-filter="invert">
+                            <i class="fas fa-adjust"></i>
+                            <span>Invert</span>
+                        </button>
+                        <button class="filter-btn" data-filter="blur">
+                            <i class="fas fa-tint"></i>
+                            <span>Blur</span>
+                        </button>
+                        <button class="filter-btn" data-filter="brightness">
+                            <i class="fas fa-sun"></i>
+                            <span>Brightness</span>
+                        </button>
+                        <button class="filter-btn" data-filter="contrast">
+                            <i class="fas fa-circle-notch"></i>
+                            <span>Contrast</span>
+                        </button>
+                        <button class="filter-btn" data-filter="saturation">
+                            <i class="fas fa-palette"></i>
+                            <span>Saturation</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Adjustments Section -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-tools"></i> Adjustments</h3>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Brightness</span>
+                            <span class="slider-value" id="brightnessValue">100%</span>
+                        </div>
+                        <input type="range" class="slider" id="brightnessSlider" min="0" max="200" value="100">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Contrast</span>
+                            <span class="slider-value" id="contrastValue">100%</span>
+                        </div>
+                        <input type="range" class="slider" id="contrastSlider" min="0" max="200" value="100">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Saturation</span>
+                            <span class="slider-value" id="saturationValue">100%</span>
+                        </div>
+                        <input type="range" class="slider" id="saturationSlider" min="0" max="200" value="100">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Blur</span>
+                            <span class="slider-value" id="blurValue">0px</span>
+                        </div>
+                        <input type="range" class="slider" id="blurSlider" min="0" max="20" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Editor Area -->
+            <div class="editor-main">
+                <div class="editor-toolbar">
+                    <div class="editor-title">
+                        <i class="fas fa-edit"></i>
+                        Image Editor
+                    </div>
+                    <div class="toolbar-actions">
+                        <button class="btn btn-secondary" id="cropBtn">
+                            <i class="fas fa-crop"></i>
+                            Crop
+                        </button>
+                        <button class="btn btn-secondary" id="rotateLeftBtn">
+                            <i class="fas fa-undo"></i>
+                            Rotate Left
+                        </button>
+                        <button class="btn btn-secondary" id="rotateRightBtn">
+                            <i class="fas fa-redo"></i>
+                            Rotate Right
+                        </button>
+                        <button class="btn btn-secondary" id="flipHorizontalBtn">
+                            <i class="fas fa-arrows-alt-h"></i>
+                            Flip H
+                        </button>
+                        <button class="btn btn-secondary" id="flipVerticalBtn">
+                            <i class="fas fa-arrows-alt-v"></i>
+                            Flip V
+                        </button>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="imageCanvas"></canvas>
+                    <div class="canvas-placeholder" id="canvasPlaceholder">
+                        <i class="fas fa-image"></i>
+                        <h3>No Image Loaded</h3>
+                        <p>Upload an image to start editing</p>
+                    </div>
+                    <div class="crop-overlay" id="cropOverlay">
+                        <div class="crop-selection" id="cropSelection">
+                            <div class="crop-handle handle-nw"></div>
+                            <div class="crop-handle handle-ne"></div>
+                            <div class="crop-handle handle-sw"></div>
+                            <div class="crop-handle handle-se"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crop Controls -->
+                <div class="crop-controls" id="cropControls" style="display: none;">
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Crop Size</span>
+                            <span class="slider-value" id="cropSizeValue">100%</span>
+                        </div>
+                        <input type="range" class="slider" id="cropSizeSlider" min="10" max="100" value="100">
+                    </div>
+                    <div class="crop-aspect-ratios">
+                        <button class="aspect-ratio-btn" data-ratio="free">Free</button>
+                        <button class="aspect-ratio-btn" data-ratio="1:1">1:1</button>
+                        <button class="aspect-ratio-btn" data-ratio="4:3">4:3</button>
+                        <button class="aspect-ratio-btn" data-ratio="16:9">16:9</button>
+                        <button class="aspect-ratio-btn" data-ratio="3:2">3:2</button>
+                    </div>
+                    <div class="rotate-controls">
+                        <button class="btn btn-secondary" id="applyCropBtn">
+                            <i class="fas fa-check"></i>
+                            Apply Crop
+                        </button>
+                        <button class="btn btn-danger" id="cancelCropBtn">
+                            <i class="fas fa-times"></i>
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+                <!-- Preview Section -->
+                <div class="preview-section">
+                    <div class="preview-header">
+                        <h3><i class="fas fa-eye"></i> Preview</h3>
+                        <button class="btn btn-icon btn-secondary" id="refreshPreviewBtn">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    <div class="preview-image">
+                        <canvas id="previewCanvas"></canvas>
+                        <div class="preview-placeholder" id="previewPlaceholder">
+                            <i class="fas fa-image"></i>
+                            <p>Preview will appear here</p>
+                        </div>
+                    </div>
+                    <div class="preview-info">
+                        <div class="slider-group">
+                            <div class="slider-label">
+                                <span>Preview Quality</span>
+                                <span class="slider-value" id="previewQualityValue">100%</span>
+                            </div>
+                            <input type="range" class="slider" id="previewQualitySlider" min="10" max="100" value="100">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pages Section -->
+                <div class="pages-section">
+                    <div class="pages-header">
+                        <h3><i class="fas fa-layer-group"></i> Saved Pages</h3>
+                        <button class="btn btn-icon btn-secondary" id="newPageBtn">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div class="pages-container" id="pagesContainer">
+                        <!-- Pages will be added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Quantum Image Studio &copy; 2024 | Advanced Image Editor with Multi-Page Support</p>
+            <p>All image processing happens locally in your browser - no data is sent to servers</p>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Processing image...</p>
+    </div>
+
+    <!-- Save Page Modal -->
+    <div class="modal-overlay" id="saveModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Save Current Page</h3>
+                <button class="modal-close" id="closeSaveModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="pageName">Page Name</label>
+                    <input type="text" id="pageName" class="form-control" placeholder="Enter page name" value="Page 1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="pageDescription">Description (Optional)</label>
+                    <textarea id="pageDescription" class="form-control" placeholder="Add description" rows="3"></textarea>
+                </div>
+                <div class="preview-image" style="height: 150px; margin-top: 20px;">
+                    <canvas id="pagePreviewCanvas"></canvas>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelSaveBtn">Cancel</button>
+                <button class="btn btn-primary" id="confirmSaveBtn">Save Page</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Page Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Delete Page</h3>
+                <button class="modal-close" id="closeDeleteModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this page? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn">Delete Page</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class AdvancedImageEditor {
+            constructor() {
+                // Editor state
+                this.originalImage = null;
+                this.currentImage = null;
+                this.currentFilter = 'none';
+                this.currentPage = null;
+                this.pages = JSON.parse(localStorage.getItem('quantumImagePages')) || [];
+                this.isCropping = false;
+                this.cropSelection = { x: 100, y: 100, width: 200, height: 200 };
+                this.aspectRatio = 'free';
+                this.rotation = 0;
+                this.flipHorizontal = false;
+                this.flipVertical = false;
+                
+                // Canvas elements
+                this.canvas = document.getElementById('imageCanvas');
+                this.previewCanvas = document.getElementById('previewCanvas');
+                this.pagePreviewCanvas = document.getElementById('pagePreviewCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.previewCtx = this.previewCanvas.getContext('2d');
+                this.pagePreviewCtx = this.pagePreviewCanvas.getContext('2d');
+                
+                // Editor settings
+                this.settings = {
+                    brightness: 100,
+                    contrast: 100,
+                    saturation: 100,
+                    blur: 0,
+                    previewQuality: 100
+                };
+                
+                // Initialize
+                this.init();
+            }
+            
+            init() {
+                this.setupElements();
+                this.setupEventListeners();
+                this.renderPages();
+                this.updatePreview();
+            }
+            
+            setupElements() {
+                this.elements = {
+                    // File upload
+                    uploadArea: document.getElementById('uploadArea'),
+                    imageUpload: document.getElementById('imageUpload'),
+                    
+                    // Canvas placeholders
+                    canvasPlaceholder: document.getElementById('canvasPlaceholder'),
+                    previewPlaceholder: document.getElementById('previewPlaceholder'),
+                    
+                    // Filters
+                    filterButtons: document.querySelectorAll('.filter-btn'),
+                    
+                    // Sliders
+                    brightnessSlider: document.getElementById('brightnessSlider'),
+                    contrastSlider: document.getElementById('contrastSlider'),
+                    saturationSlider: document.getElementById('saturationSlider'),
+                    blurSlider: document.getElementById('blurSlider'),
+                    previewQualitySlider: document.getElementById('previewQualitySlider'),
+                    cropSizeSlider: document.getElementById('cropSizeSlider'),
+                    
+                    // Slider values
+                    brightnessValue: document.getElementById('brightnessValue'),
+                    contrastValue: document.getElementById('contrastValue'),
+                    saturationValue: document.getElementById('saturationValue'),
+                    blurValue: document.getElementById('blurValue'),
+                    previewQualityValue: document.getElementById('previewQualityValue'),
+                    cropSizeValue: document.getElementById('cropSizeValue'),
+                    
+                    // Buttons
+                    savePageBtn: document.getElementById('savePageBtn'),
+                    downloadBtn: document.getElementById('downloadBtn'),
+                    resetBtn: document.getElementById('resetBtn'),
+                    cropBtn: document.getElementById('cropBtn'),
+                    rotateLeftBtn: document.getElementById('rotateLeftBtn'),
+                    rotateRightBtn: document.getElementById('rotateRightBtn'),
+                    flipHorizontalBtn: document.getElementById('flipHorizontalBtn'),
+                    flipVerticalBtn: document.getElementById('flipVerticalBtn'),
+                    refreshPreviewBtn: document.getElementById('refreshPreviewBtn'),
+                    newPageBtn: document.getElementById('newPageBtn'),
+                    applyCropBtn: document.getElementById('applyCropBtn'),
+                    cancelCropBtn: document.getElementById('cancelCropBtn'),
+                    
+                    // Crop controls
+                    cropControls: document.getElementById('cropControls'),
+                    cropOverlay: document.getElementById('cropOverlay'),
+                    cropSelection: document.getElementById('cropSelection'),
+                    aspectRatioButtons: document.querySelectorAll('.aspect-ratio-btn'),
+                    
+                    // Pages
+                    pagesContainer: document.getElementById('pagesContainer'),
+                    
+                    // Modals
+                    saveModal: document.getElementById('saveModal'),
+                    deleteModal: document.getElementById('deleteModal'),
+                    closeSaveModal: document.getElementById('closeSaveModal'),
+                    closeDeleteModal: document.getElementById('closeDeleteModal'),
+                    cancelSaveBtn: document.getElementById('cancelSaveBtn'),
+                    confirmSaveBtn: document.getElementById('confirmSaveBtn'),
+                    cancelDeleteBtn: document.getElementById('cancelDeleteBtn'),
+                    confirmDeleteBtn: document.getElementById('confirmDeleteBtn'),
+                    pageName: document.getElementById('pageName'),
+                    pageDescription: document.getElementById('pageDescription'),
+                    
+                    // Loading overlay
+                    loadingOverlay: document.getElementById('loadingOverlay')
+                };
+            }
+            
+            setupEventListeners() {
+                // File upload
+                this.elements.uploadArea.addEventListener('click', () => this.elements.imageUpload.click());
+                this.elements.imageUpload.addEventListener('change', (e) => this.handleImageUpload(e));
+                
+                // Drag and drop
+                this.elements.uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    this.elements.uploadArea.style.borderColor = 'var(--accent)';
+                });
+                
+                this.elements.uploadArea.addEventListener('dragleave', () => {
+                    this.elements.uploadArea.style.borderColor = 'var(--border-color)';
+                });
+                
+                this.elements.uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    this.elements.uploadArea.style.borderColor = 'var(--border-color)';
+                    
+                    const file = e.dataTransfer.files[0];
+                    if (file && file.type.startsWith('image/')) {
+                        this.loadImage(file);
+                    }
+                });
+                
+                // Filters
+                this.elements.filterButtons.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.elements.filterButtons.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        this.currentFilter = btn.dataset.filter;
+                        this.applyFilters();
+                    });
+                });
+                
+                // Sliders
+                this.elements.brightnessSlider.addEventListener('input', (e) => {
+                    this.settings.brightness = e.target.value;
+                    this.elements.brightnessValue.textContent = `${this.settings.brightness}%`;
+                    this.applyFilters();
+                });
+                
+                this.elements.contrastSlider.addEventListener('input', (e) => {
+                    this.settings.contrast = e.target.value;
+                    this.elements.contrastValue.textContent = `${this.settings.contrast}%`;
+                    this.applyFilters();
+                });
+                
+                this.elements.saturationSlider.addEventListener('input', (e) => {
+                    this.settings.saturation = e.target.value;
+                    this.elements.saturationValue.textContent = `${this.settings.saturation}%`;
+                    this.applyFilters();
+                });
+                
+                this.elements.blurSlider.addEventListener('input', (e) => {
+                    this.settings.blur = e.target.value;
+                    this.elements.blurValue.textContent = `${this.settings.blur}px`;
+                    this.applyFilters();
+                });
+                
+                this.elements.previewQualitySlider.addEventListener('input', (e) => {
+                    this.settings.previewQuality = e.target.value;
+                    this.elements.previewQualityValue.textContent = `${this.settings.previewQuality}%`;
+                    this.updatePreview();
+                });
+                
+                this.elements.cropSizeSlider.addEventListener('input', (e) => {
+                    const size = e.target.value;
+                    this.elements.cropSizeValue.textContent = `${size}%`;
+                    this.updateCropSelection(size);
+                });
+                
+                // Aspect ratio buttons
+                this.elements.aspectRatioButtons.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.elements.aspectRatioButtons.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        this.aspectRatio = btn.dataset.ratio;
+                        this.updateCropAspectRatio();
+                    });
+                });
+                
+                // Main buttons
+                this.elements.savePageBtn.addEventListener('click', () => this.openSaveModal());
+                this.elements.downloadBtn.addEventListener('click', () => this.downloadImage());
+                this.elements.resetBtn.addEventListener('click', () => this.resetEditor());
+                this.elements.cropBtn.addEventListener('click', () => this.toggleCropMode());
+                this.elements.rotateLeftBtn.addEventListener('click', () => this.rotate(-90));
+                this.elements.rotateRightBtn.addEventListener('click', () => this.rotate(90));
+                this.elements.flipHorizontalBtn.addEventListener('click', () => this.flipHorizontal());
+                this.elements.flipVerticalBtn.addEventListener('click', () => this.flipVertical());
+                this.elements.refreshPreviewBtn.addEventListener('click', () => this.updatePreview());
+                this.elements.newPageBtn.addEventListener('click', () => this.createNewPage());
+                this.elements.applyCropBtn.addEventListener('click', () => this.applyCrop());
+                this.elements.cancelCropBtn.addEventListener('click', () => this.cancelCrop());
+                
+                // Crop interaction
+                this.setupCropInteraction();
+                
+                // Modal buttons
+                this.elements.closeSaveModal.addEventListener('click', () => this.closeSaveModal());
+                this.elements.cancelSaveBtn.addEventListener('click', () => this.closeSaveModal());
+                this.elements.confirmSaveBtn.addEventListener('click', () => this.savePage());
+                this.elements.closeDeleteModal.addEventListener('click', () => this.closeDeleteModal());
+                this.elements.cancelDeleteBtn.addEventListener('click', () => this.closeDeleteModal());
+                this.elements.confirmDeleteBtn.addEventListener('click', () => this.deletePage());
+                
+                // Modal background clicks
+                this.elements.saveModal.addEventListener('click', (e) => {
+                    if (e.target === this.elements.saveModal) this.closeSaveModal();
+                });
+                
+                this.elements.deleteModal.addEventListener('click', (e) => {
+                    if (e.target === this.elements.deleteModal) this.closeDeleteModal();
+                });
+                
+                // Initialize with no filter active
+                document.querySelector('.filter-btn[data-filter="none"]').classList.add('active');
+                document.querySelector('.aspect-ratio-btn[data-ratio="free"]').classList.add('active');
+            }
+            
+            handleImageUpload(event) {
+                const file = event.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    this.loadImage(file);
+                }
+            }
+            
+            loadImage(file) {
+                this.showLoading();
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        this.originalImage = img;
+                        this.currentImage = img;
+                        
+                        // Set canvas dimensions
+                        this.canvas.width = img.width;
+                        this.canvas.height = img.height;
+                        this.canvas.style.display = 'block';
+                        this.elements.canvasPlaceholder.style.display = 'none';
+                        
+                        // Reset all settings
+                        this.resetSettings();
+                        this.applyFilters();
+                        this.updatePreview();
+                        
+                        this.hideLoading();
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            resetSettings() {
+                this.settings = {
+                    brightness: 100,
+                    contrast: 100,
+                    saturation: 100,
+                    blur: 0,
+                    previewQuality: 100
+                };
+                
+                this.currentFilter = 'none';
+                this.rotation = 0;
+                this.flipHorizontal = false;
+                this.flipVertical = false;
+                
+                // Update UI
+                this.elements.brightnessSlider.value = 100;
+                this.elements.contrastSlider.value = 100;
+                this.elements.saturationSlider.value = 100;
+                this.elements.blurSlider.value = 0;
+                this.elements.brightnessValue.textContent = '100%';
+                this.elements.contrastValue.textContent = '100%';
+                this.elements.saturationValue.textContent = '100%';
+                this.elements.blurValue.textContent = '0px';
+                
+                // Reset filter buttons
+                this.elements.filterButtons.forEach(btn => btn.classList.remove('active'));
+                document.querySelector('.filter-btn[data-filter="none"]').classList.add('active');
+            }
+            
+            applyFilters() {
+                if (!this.currentImage) return;
+                
+                // Clear canvas
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // Save context state
+                this.ctx.save();
+                
+                // Apply rotation
+                if (this.rotation !== 0) {
+                    this.ctx.translate(this.canvas.width / 2, this.canvas.height / 2);
+                    this.ctx.rotate(this.rotation * Math.PI / 180);
+                    this.ctx.translate(-this.canvas.width / 2, -this.canvas.height / 2);
+                }
+                
+                // Apply flips
+                if (this.flipHorizontal) {
+                    this.ctx.translate(this.canvas.width, 0);
+                    this.ctx.scale(-1, 1);
+                }
+                if (this.flipVertical) {
+                    this.ctx.translate(0, this.canvas.height);
+                    this.ctx.scale(1, -1);
+                }
+                
+                // Draw image
+                this.ctx.drawImage(this.currentImage, 0, 0, this.canvas.width, this.canvas.height);
+                
+                // Get image data
+                const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+                const data = imageData.data;
+                
+                // Apply filters
+                for (let i = 0; i < data.length; i += 4) {
+                    let r = data[i];
+                    let g = data[i + 1];
+                    let b = data[i + 2];
+                    
+                    // Apply brightness
+                    r = r * (this.settings.brightness / 100);
+                    g = g * (this.settings.brightness / 100);
+                    b = b * (this.settings.brightness / 100);
+                    
+                    // Apply contrast
+                    const contrast = this.settings.contrast / 100;
+                    r = ((r - 128) * contrast) + 128;
+                    g = ((g - 128) * contrast) + 128;
+                    b = ((b - 128) * contrast) + 128;
+                    
+                    // Apply saturation
+                    if (this.settings.saturation !== 100) {
+                        const gray = 0.2989 * r + 0.5870 * g + 0.1140 * b;
+                        const saturation = this.settings.saturation / 100;
+                        r = gray + (r - gray) * saturation;
+                        g = gray + (g - gray) * saturation;
+                        b = gray + (b - gray) * saturation;
+                    }
+                    
+                    // Apply selected filter
+                    switch (this.currentFilter) {
+                        case 'grayscale':
+                            const gray = 0.2989 * r + 0.5870 * g + 0.1140 * b;
+                            r = g = b = gray;
+                            break;
+                        case 'sepia':
+                            const tr = 0.393 * r + 0.769 * g + 0.189 * b;
+                            const tg = 0.349 * r + 0.686 * g + 0.168 * b;
+                            const tb = 0.272 * r + 0.534 * g + 0.131 * b;
+                            r = Math.min(255, tr);
+                            g = Math.min(255, tg);
+                            b = Math.min(255, tb);
+                            break;
+                        case 'invert':
+                            r = 255 - r;
+                            g = 255 - g;
+                            b = 255 - b;
+                            break;
+                    }
+                    
+                    // Clamp values
+                    data[i] = Math.max(0, Math.min(255, r));
+                    data[i + 1] = Math.max(0, Math.min(255, g));
+                    data[i + 2] = Math.max(0, Math.min(255, b));
+                }
+                
+                // Put image data back
+                this.ctx.putImageData(imageData, 0, 0);
+                
+                // Restore context
+                this.ctx.restore();
+                
+                // Apply blur (if any)
+                if (this.settings.blur > 0) {
+                    this.applyBlurFilter(this.settings.blur);
+                }
+                
+                // Update preview
+                this.updatePreview();
+            }
+            
+            applyBlurFilter(blurAmount) {
+                // Create temporary canvas for blur
+                const tempCanvas = document.createElement('canvas');
+                const tempCtx = tempCanvas.getContext('2d');
+                tempCanvas.width = this.canvas.width;
+                tempCanvas.height = this.canvas.height;
+                
+                // Apply blur using multiple passes for better quality
+                tempCtx.filter = `blur(${blurAmount}px)`;
+                tempCtx.drawImage(this.canvas, 0, 0);
+                
+                // Draw blurred image back to main canvas
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.ctx.drawImage(tempCanvas, 0, 0);
+            }
+            
+            updatePreview() {
+                if (!this.currentImage) return;
+                
+                const quality = this.settings.previewQuality / 100;
+                const previewWidth = this.canvas.width * quality;
+                const previewHeight = this.canvas.height * quality;
+                
+                // Set preview canvas dimensions
+                this.previewCanvas.width = previewWidth;
+                this.previewCanvas.height = previewHeight;
+                this.previewCanvas.style.display = 'block';
+                this.elements.previewPlaceholder.style.display = 'none';
+                
+                // Draw scaled image to preview
+                this.previewCtx.clearRect(0, 0, previewWidth, previewHeight);
+                this.previewCtx.drawImage(this.canvas, 0, 0, previewWidth, previewHeight);
+            }
+            
+            rotate(degrees) {
+                this.rotation += degrees;
+                this.rotation %= 360;
+                this.applyFilters();
+            }
+            
+            flipHorizontal() {
+                this.flipHorizontal = !this.flipHorizontal;
+                this.applyFilters();
+            }
+            
+            flipVertical() {
+                this.flipVertical = !this.flipVertical;
+                this.applyFilters();
+            }
+            
+            toggleCropMode() {
+                this.isCropping = !this.isCropping;
+                
+                if (this.isCropping) {
+                    this.elements.cropControls.style.display = 'block';
+                    this.elements.cropOverlay.style.display = 'block';
+                    this.initializeCropSelection();
+                } else {
+                    this.elements.cropControls.style.display = 'none';
+                    this.elements.cropOverlay.style.display = 'none';
+                }
+            }
+            
+            initializeCropSelection() {
+                const canvasRect = this.canvas.getBoundingClientRect();
+                const containerRect = this.canvas.parentElement.getBoundingClientRect();
+                
+                // Calculate scale factors
+                const scaleX = this.canvas.width / canvasRect.width;
+                const scaleY = this.canvas.height / canvasRect.height;
+                
+                // Set initial crop selection (centered, 50% of canvas)
+                this.cropSelection = {
+                    x: (canvasRect.width * 0.25) * scaleX,
+                    y: (canvasRect.height * 0.25) * scaleY,
+                    width: (canvasRect.width * 0.5) * scaleX,
+                    height: (canvasRect.height * 0.5) * scaleY
+                };
+                
+                this.updateCropSelectionUI();
+            }
+            
+            setupCropInteraction() {
+                const cropSelection = this.elements.cropSelection;
+                let isDragging = false;
+                let dragHandle = null;
+                let startX, startY;
+                
+                const startDrag = (e, handle) => {
+                    e.preventDefault();
+                    isDragging = true;
+                    dragHandle = handle;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    
+                    document.addEventListener('mousemove', drag);
+                    document.addEventListener('mouseup', stopDrag);
+                };
+                
+                const drag = (e) => {
+                    if (!isDragging) return;
+                    
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+                    
+                    // Calculate scale factors
+                    const canvasRect = this.canvas.getBoundingClientRect();
+                    const scaleX = this.canvas.width / canvasRect.width;
+                    const scaleY = this.canvas.height / canvasRect.height;
+                    
+                    const scaledDx = dx * scaleX;
+                    const scaledDy = dy * scaleY;
+                    
+                    if (dragHandle === 'selection') {
+                        // Move entire selection
+                        this.cropSelection.x += scaledDx;
+                        this.cropSelection.y += scaledDy;
+                    } else {
+                        // Resize based on handle
+                        switch (dragHandle) {
+                            case 'nw':
+                                this.cropSelection.x += scaledDx;
+                                this.cropSelection.y += scaledDy;
+                                this.cropSelection.width -= scaledDx;
+                                this.cropSelection.height -= scaledDy;
+                                break;
+                            case 'ne':
+                                this.cropSelection.y += scaledDy;
+                                this.cropSelection.width += scaledDx;
+                                this.cropSelection.height -= scaledDy;
+                                break;
+                            case 'sw':
+                                this.cropSelection.x += scaledDx;
+                                this.cropSelection.width -= scaledDx;
+                                this.cropSelection.height += scaledDy;
+                                break;
+                            case 'se':
+                                this.cropSelection.width += scaledDx;
+                                this.cropSelection.height += scaledDy;
+                                break;
+                        }
+                        
+                        // Maintain aspect ratio if set
+                        this.updateCropAspectRatio();
+                    }
+                    
+                    // Update UI
+                    this.updateCropSelectionUI();
+                    
+                    startX = e.clientX;
+                    startY = e.clientY;
+                };
+                
+                const stopDrag = () => {
+                    isDragging = false;
+                    dragHandle = null;
+                    document.removeEventListener('mousemove', drag);
+                    document.removeEventListener('mouseup', stopDrag);
+                };
+                
+                // Add drag listeners to handles
+                cropSelection.querySelectorAll('.crop-handle').forEach(handle => {
+                    const position = handle.classList[1].split('-')[1];
+                    handle.addEventListener('mousedown', (e) => startDrag(e, position));
+                });
+                
+                // Add drag listener to selection area
+                cropSelection.addEventListener('mousedown', (e) => {
+                    if (e.target === cropSelection) {
+                        startDrag(e, 'selection');
+                    }
+                });
+            }
+            
+            updateCropSelection(sizePercent = 100) {
+                if (!this.currentImage) return;
+                
+                const size = sizePercent / 100;
+                const centerX = this.cropSelection.x + this.cropSelection.width / 2;
+                const centerY = this.cropSelection.y + this.cropSelection.height / 2;
+                
+                this.cropSelection.width = (this.canvas.width * 0.5) * size;
+                this.cropSelection.height = (this.canvas.height * 0.5) * size;
+                this.cropSelection.x = centerX - this.cropSelection.width / 2;
+                this.cropSelection.y = centerY - this.cropSelection.height / 2;
+                
+                this.updateCropSelectionUI();
+            }
+            
+            updateCropSelectionUI() {
+                const canvasRect = this.canvas.getBoundingClientRect();
+                const scaleX = canvasRect.width / this.canvas.width;
+                const scaleY = canvasRect.height / this.canvas.height;
+                
+                const cropSelection = this.elements.cropSelection;
+                cropSelection.style.left = `${this.cropSelection.x * scaleX}px`;
+                cropSelection.style.top = `${this.cropSelection.y * scaleY}px`;
+                cropSelection.style.width = `${this.cropSelection.width * scaleX}px`;
+                cropSelection.style.height = `${this.cropSelection.height * scaleY}px`;
+            }
+            
+            updateCropAspectRatio() {
+                if (this.aspectRatio === 'free') return;
+                
+                const [w, h] = this.aspectRatio.split(':').map(Number);
+                const ratio = w / h;
+                
+                // Adjust height to maintain aspect ratio
+                this.cropSelection.height = this.cropSelection.width / ratio;
+                this.updateCropSelectionUI();
+            }
+            
+            applyCrop() {
+                if (!this.currentImage) return;
+                
+                // Create new canvas with cropped dimensions
+                const croppedCanvas = document.createElement('canvas');
+                croppedCanvas.width = this.cropSelection.width;
+                croppedCanvas.height = this.cropSelection.height;
+                const croppedCtx = croppedCanvas.getContext('2d');
+                
+                // Draw cropped portion
+                croppedCtx.drawImage(
+                    this.canvas,
+                    this.cropSelection.x,
+                    this.cropSelection.y,
+                    this.cropSelection.width,
+                    this.cropSelection.height,
+                    0,
+                    0,
+                    this.cropSelection.width,
+                    this.cropSelection.height
+                );
+                
+                // Update main canvas
+                this.canvas.width = croppedCanvas.width;
+                this.canvas.height = croppedCanvas.height;
+                this.ctx.drawImage(croppedCanvas, 0, 0);
+                
+                // Update current image
+                const img = new Image();
+                img.src = croppedCanvas.toDataURL();
+                img.onload = () => {
+                    this.currentImage = img;
+                    this.toggleCropMode();
+                    this.applyFilters();
+                };
+            }
+            
+            cancelCrop() {
+                this.toggleCropMode();
+            }
+            
+            openSaveModal() {
+                if (!this.currentImage) {
+                    alert('Please load an image first');
+                    return;
+                }
+                
+                // Generate page preview
+                const previewSize = 150;
+                const scale = previewSize / Math.max(this.canvas.width, this.canvas.height);
+                this.pagePreviewCanvas.width = this.canvas.width * scale;
+                this.pagePreviewCanvas.height = this.canvas.height * scale;
+                
+                this.pagePreviewCtx.clearRect(0, 0, this.pagePreviewCanvas.width, this.pagePreviewCanvas.height);
+                this.pagePreviewCtx.drawImage(
+                    this.canvas,
+                    0, 0, this.canvas.width, this.canvas.height,
+                    0, 0, this.pagePreviewCanvas.width, this.pagePreviewCanvas.height
+                );
+                
+                // Set default page name
+                const pageCount = this.pages.length + 1;
+                this.elements.pageName.value = `Page ${pageCount}`;
+                this.elements.pageDescription.value = '';
+                
+                this.elements.saveModal.classList.add('active');
+            }
+            
+            closeSaveModal() {
+                this.elements.saveModal.classList.remove('active');
+            }
+            
+            savePage() {
+                const name = this.elements.pageName.value.trim();
+                if (!name) {
+                    alert('Please enter a page name');
+                    return;
+                }
+                
+                // Create page data
+                const page = {
+                    id: Date.now().toString(),
+                    name: name,
+                    description: this.elements.pageDescription.value,
+                    date: new Date().toISOString(),
+                    imageData: this.canvas.toDataURL('image/png'),
+                    settings: { ...this.settings },
+                    filter: this.currentFilter,
+                    rotation: this.rotation,
+                    flipHorizontal: this.flipHorizontal,
+                    flipVertical: this.flipVertical
+                };
+                
+                this.pages.push(page);
+                this.savePages();
+                this.renderPages();
+                this.closeSaveModal();
+            }
+            
+            deletePage() {
+                if (!this.currentPage) return;
+                
+                this.pages = this.pages.filter(page => page.id !== this.currentPage);
+                this.savePages();
+                this.renderPages();
+                this.closeDeleteModal();
+                this.currentPage = null;
+            }
+            
+            loadPage(pageId) {
+                const page = this.pages.find(p => p.id === pageId);
+                if (!page) return;
+                
+                this.showLoading();
+                
+                const img = new Image();
+                img.onload = () => {
+                    this.currentImage = img;
+                    this.canvas.width = img.width;
+                    this.canvas.height = img.height;
+                    this.canvas.style.display = 'block';
+                    this.elements.canvasPlaceholder.style.display = 'none';
+                    
+                    // Restore settings
+                    this.settings = { ...page.settings };
+                    this.currentFilter = page.filter;
+                    this.rotation = page.rotation;
+                    this.flipHorizontal = page.flipHorizontal;
+                    this.flipVertical = page.flipVertical;
+                    
+                    // Update UI
+                    this.elements.brightnessSlider.value = this.settings.brightness;
+                    this.elements.contrastSlider.value = this.settings.contrast;
+                    this.elements.saturationSlider.value = this.settings.saturation;
+                    this.elements.blurSlider.value = this.settings.blur;
+                    this.elements.brightnessValue.textContent = `${this.settings.brightness}%`;
+                    this.elements.contrastValue.textContent = `${this.settings.contrast}%`;
+                    this.elements.saturationValue.textContent = `${this.settings.saturation}%`;
+                    this.elements.blurValue.textContent = `${this.settings.blur}px`;
+                    
+                    // Update filter buttons
+                    this.elements.filterButtons.forEach(btn => btn.classList.remove('active'));
+                    const activeFilterBtn = document.querySelector(`.filter-btn[data-filter="${this.currentFilter}"]`);
+                    if (activeFilterBtn) activeFilterBtn.classList.add('active');
+                    
+                    // Apply filters
+                    this.applyFilters();
+                    this.hideLoading();
+                };
+                img.src = page.imageData;
+            }
+            
+            renderPages() {
+                this.elements.pagesContainer.innerHTML = '';
+                
+                if (this.pages.length === 0) {
+                    this.elements.pagesContainer.innerHTML = `
+                        <div class="empty-state" style="text-align: center; padding: 40px 20px; color: var(--text-secondary);">
+                            <i class="fas fa-layer-group" style="font-size: 2rem; margin-bottom: 15px; opacity: 0.3;"></i>
+                            <p>No saved pages yet</p>
+                            <p class="small">Save your edits to create pages</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                this.pages.forEach(page => {
+                    const pageElement = document.createElement('div');
+                    pageElement.className = `page-item ${page.id === this.currentPage ? 'active' : ''}`;
+                    pageElement.innerHTML = `
+                        <div class="page-thumbnail">
+                            <img src="${page.imageData}" alt="${page.name}">
+                        </div>
+                        <div class="page-info">
+                            <div class="page-name">${page.name}</div>
+                            <div class="page-date">${new Date(page.date).toLocaleDateString()}</div>
+                        </div>
+                        <div class="page-actions">
+                            <button class="task-action-btn load-page" data-id="${page.id}" title="Load Page">
+                                <i class="fas fa-upload"></i>
+                            </button>
+                            <button class="task-action-btn delete-page" data-id="${page.id}" title="Delete Page">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    
+                    // Add event listeners
+                    const loadBtn = pageElement.querySelector('.load-page');
+                    const deleteBtn = pageElement.querySelector('.delete-page');
+                    
+                    loadBtn.addEventListener('click', () => {
+                        this.currentPage = page.id;
+                        this.loadPage(page.id);
+                        this.renderPages();
+                    });
+                    
+                    deleteBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.currentPage = page.id;
+                        this.elements.deleteModal.classList.add('active');
+                    });
+                    
+                    // Click on page item also loads it
+                    pageElement.addEventListener('click', (e) => {
+                        if (!e.target.closest('.page-actions')) {
+                            this.currentPage = page.id;
+                            this.loadPage(page.id);
+                            this.renderPages();
+                        }
+                    });
+                    
+                    this.elements.pagesContainer.appendChild(pageElement);
+                });
+            }
+            
+            savePages() {
+                localStorage.setItem('quantumImagePages', JSON.stringify(this.pages));
+            }
+            
+            createNewPage() {
+                // Reset to blank state
+                this.canvas.style.display = 'none';
+                this.elements.canvasPlaceholder.style.display = 'flex';
+                this.previewCanvas.style.display = 'none';
+                this.elements.previewPlaceholder.style.display = 'flex';
+                this.currentImage = null;
+                this.resetSettings();
+                this.currentPage = null;
+                this.renderPages();
+            }
+            
+            downloadImage() {
+                if (!this.currentImage) {
+                    alert('Please load an image first');
+                    return;
+                }
+                
+                const link = document.createElement('a');
+                link.download = `quantum-image-${Date.now()}.png`;
+                link.href = this.canvas.toDataURL('image/png');
+                link.click();
+            }
+            
+            resetEditor() {
+                if (!confirm('Are you sure you want to reset all changes?')) {
+                    return;
+                }
+                
+                if (this.originalImage) {
+                    this.currentImage = this.originalImage;
+                    this.resetSettings();
+                    this.applyFilters();
+                }
+            }
+            
+            showLoading() {
+                this.elements.loadingOverlay.classList.add('active');
+            }
+            
+            hideLoading() {
+                this.elements.loadingOverlay.classList.remove('active');
+            }
+        }
+        
+        // Initialize the editor
+        document.addEventListener('DOMContentLoaded', () => {
+            new AdvancedImageEditor();
+        });
+    </script>
+</body>
+</html>
